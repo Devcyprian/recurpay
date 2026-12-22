@@ -29,6 +29,17 @@ const READ_SOURCE = StrKey.encodeEd25519PublicKey(new Uint8Array(32) as Buffer);
 /** The most we offer above the resource fee, in stroops. The network charges the going rate. */
 const INCLUSION_FEE = String(Number(BASE_FEE) * 100);
 const TX_TIMEOUT_SECS = 180;
+/**
+ * Ids are sequential, so a transaction that lands just behind someone else's gets
+ * a later id than its simulation did. Declaring the next few storage slots lets
+ * this many others go first in the same ledger. The fee covers those slots.
+ */
+const SPARE_IDS = 6;
+const SPARE_ID_FEE = 25_000n;
+/** Slots that others have filled count as written, even though we leave them alone. */
+const SPARE_ID_BYTES = 1000;
+/** Room for state that changes between simulation and execution. Unused room costs almost nothing. */
+const LEEWAY = { cpuInstructions: 1_000_000 };
 
 export interface TokenInfo {
   contractId: string;
@@ -244,15 +255,29 @@ export class RecurPayClient {
     CHARGE_OUTCOME[Number(await this.read("charge", [arg.u64(subId)]))]!;
 
   /** Let a classic account hold a token. */
-  addTrustline = async (owner: string, token: TokenInfo, sign: Signer): Promise<TxResult<undefined>> => {
-    if (!token.issuer) throw new RecurPayError(`${token.code} does not need a trustline`, "Submission");
-    const op = Operation.changeTrust({ asset: new Asset(token.code, token.issuer) });
-    const tx = await this.build(await this.server.getAccount(owner), op);
-    const done = await this.submit(await sign(tx.toXDR(), this.signOpts(owner)));
-    return { ...done, value: undefined };
-  };
+  addTrustline = (owner: string, token: TokenInfo, sign: Signer): Promise<TxResult<undefined>> =>
+    this.inTurn(owner, async () => {
+      if (!token.issuer) throw new RecurPayError(`${token.code} does not need a trustline`, "Submission");
+      const op = Operation.changeTrust({ asset: new Asset(token.code, token.issuer) });
+      const tx = await this.build(await this.server.getAccount(owner), op);
+      const { hash, ledger } = await this.submit(await sign(tx.toXDR(), this.signOpts(owner)));
+      return { hash, ledger, value: undefined };
+    });
 
   // ---- plumbing ----
+
+  private readonly queues = new Map<string, Promise<unknown>>();
+
+  /** One transaction at a time per account: two at once would use the same sequence number. */
+  private inTurn<T>(source: string, run: () => Promise<T>): Promise<T> {
+    const turn = (this.queues.get(source) ?? Promise.resolve()).then(run, run);
+    this.queues.set(source, turn);
+    const forget = () => {
+      if (this.queues.get(source) === turn) this.queues.delete(source);
+    };
+    turn.then(forget, forget);
+    return turn;
+  }
 
   private signOpts(address: string) {
     return { networkPassphrase: this.config.networkPassphrase, address };
@@ -277,7 +302,11 @@ export class RecurPayClient {
     return scValToNative(sim.result!.retval) as T;
   }
 
-  private async write<T>(
+  private write<T>(...input: Parameters<typeof this.writeNow<T>>): Promise<TxResult<T>> {
+    return this.inTurn(input[0], () => this.writeNow(...input));
+  }
+
+  private async writeNow<T>(
     source: string,
     method: string,
     args: xdr.ScVal[],
@@ -286,7 +315,7 @@ export class RecurPayClient {
   ): Promise<TxResult<T>> {
     const op = new Contract(this.config.contractId).call(method, ...args);
     let tx = await this.build(await this.server.getAccount(source), op);
-    let sim = await this.server.simulateTransaction(tx);
+    let sim = await this.server.simulateTransaction(tx, LEEWAY);
 
     if (rpc.Api.isSimulationRestore(sim)) {
       // Storage this call needs has been archived. Bring it back first.
@@ -300,11 +329,11 @@ export class RecurPayClient {
         .build();
       await this.submit(await sign(restore.toXDR(), this.signOpts(source)));
       tx = await this.build(await this.server.getAccount(source), op);
-      sim = await this.server.simulateTransaction(tx);
+      sim = await this.server.simulateTransaction(tx, LEEWAY);
     }
     if (rpc.Api.isSimulationError(sim)) throw fromHostError(sim.error);
 
-    const ready = rpc.assembleTransaction(tx, sim).build();
+    const ready = rpc.assembleTransaction(tx, withSpareIds(sim)).build();
     const { hash, ledger, returnValue } = await this.submit(await sign(ready.toXDR(), this.signOpts(source)));
     return { hash, ledger, value: parse(returnValue ? scValToNative(returnValue) : undefined) };
   }
@@ -313,16 +342,17 @@ export class RecurPayClient {
   async submit(signedXdr: string): Promise<{ hash: string; ledger: number; returnValue?: xdr.ScVal }> {
     const tx = TransactionBuilder.fromXDR(signedXdr, this.config.networkPassphrase);
     let sent = await this.server.sendTransaction(tx);
-    for (let i = 0; sent.status === "TRY_AGAIN_LATER" && i < 5; i++) {
-      await new Promise((r) => setTimeout(r, 2000));
+    // Right after another transaction, a node can still be closing its ledger and
+    // think the sequence number is wrong. That passes within a moment.
+    const passing = () =>
+      sent.status === "TRY_AGAIN_LATER" || (sent.status === "ERROR" && sent.errorResult?.result.type === "txBadSeq");
+    for (let i = 0; passing() && i < 5; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
       sent = await this.server.sendTransaction(tx);
     }
     if (sent.status === "ERROR" || sent.status === "TRY_AGAIN_LATER") {
-      throw new RecurPayError(
-        "The network did not accept the transaction. Please try again.",
-        "Submission",
-        sent.errorResult ? JSON.stringify(sent.errorResult.result) : sent.status,
-      );
+      const reason = sent.errorResult?.result.type ?? sent.status;
+      throw new RecurPayError(`The network did not accept the transaction (${reason}). Please try again.`, "Submission", reason);
     }
     const done = await this.server.pollTransaction(sent.hash, { attempts: 60, sleepStrategy: () => 1000 });
     if (done.status === rpc.Api.GetTransactionStatus.SUCCESS) {
@@ -345,6 +375,37 @@ export class RecurPayClient {
 
 /** Average seconds between ledgers, used to turn a duration into an expiry ledger. */
 export const LEDGER_SECS = 5;
+
+function withSpareIds(sim: rpc.Api.SimulateTransactionSuccessResponse): rpc.Api.SimulateTransactionSuccessResponse {
+  const spare = sim.transactionData.getReadWrite().flatMap((key) => {
+    if (key.type !== "contractData") return [];
+    const name = scValToNative(key.contractData.key) as unknown;
+    if (!Array.isArray(name) || name.length !== 2 || (name[0] !== "Plan" && name[0] !== "Sub")) return [];
+    // A key that already exists is an update, whose id cannot shift.
+    const exists = sim.stateChanges?.some((c) => c.before && c.key.toXDR("base64") === key.toXDR("base64"));
+    if (exists) return [];
+    return Array.from({ length: SPARE_IDS }, (_, i) =>
+      xdr.LedgerKey.contractData(
+        new xdr.LedgerKeyContractData({
+          contract: key.contractData.contract,
+          durability: key.contractData.durability,
+          key: xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(name[0] as string), arg.u64((name[1] as bigint) + BigInt(i + 1))]),
+        }),
+      ),
+    );
+  });
+  if (!spare.length) return sim;
+  const fee = String(BigInt(sim.minResourceFee) + SPARE_ID_FEE * BigInt(SPARE_IDS));
+  const { instructions, diskReadBytes, writeBytes } = sim.transactionData.build().resources;
+  return {
+    ...sim,
+    minResourceFee: fee,
+    transactionData: sim.transactionData
+      .setResources(instructions, diskReadBytes, writeBytes + SPARE_ID_BYTES * SPARE_IDS)
+      .appendFootprint([], spare)
+      .setResourceFee(fee),
+  };
+}
 
 function readMaxTtl(entries: rpc.Api.GetLedgerEntriesResponse): number {
   const entry = entries.entries[0]?.val;
