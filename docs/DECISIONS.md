@@ -19,7 +19,7 @@ Choices the specification left open, and why. Newest last.
 
 ## SDK
 
-13. **Spare id slots.** Ids are sequential, so two people subscribing in the same ledger get different ids than they simulated, and a transaction may only touch storage it declared. The SDK declares six extra slots. If more than six others get in first, the transaction fails without effect and the user is asked to try again.
+13. **Spare id slots.** Ids are sequential, so two people subscribing at the same moment get different ids than they simulated, and a transaction may only touch storage it declared. The SDK declares 20 extra slots, for about 0.02 XLM. If more than 20 others get in between preparing and sending, the transaction fails without taking a payment and the user is asked to try again.
 14. **One transaction at a time per account.** Two at once would use the same sequence number.
 15. **Dates come from the ledger**, never from the device's clock.
 16. **Allowance expiry has a 10% margin**, because ledgers do not take exactly five seconds.

@@ -35,10 +35,12 @@ const TX_TIMEOUT_SECS = 180;
  * a later id than its simulation did. Declaring the next few storage slots lets
  * this many others go first in the same ledger. The fee covers those slots.
  */
-const SPARE_IDS = 6;
-const SPARE_ID_FEE = 25_000n;
-/** Slots that others have filled count as written, even though we leave them alone. */
-const SPARE_ID_BYTES = 1000;
+const SPARE_IDS = 20;
+const SPARE_ID_FEE = 10_000n;
+/** Loading a slot costs computing time, used or not. */
+const SPARE_ID_INSTRUCTIONS = 150_000;
+/** A slot that someone else has just filled counts as written by us too. A subscription takes 724 bytes. */
+const SPARE_ID_BYTES = 800;
 
 /** In ledgers: the contract's code is extended to 7 days once less than 3 are left. */
 const EXTEND_BELOW = 51_840;
@@ -443,7 +445,7 @@ function withSpareIds(sim: rpc.Api.SimulateTransactionSuccessResponse): rpc.Api.
     ...sim,
     minResourceFee: fee,
     transactionData: sim.transactionData
-      .setResources(instructions, diskReadBytes, writeBytes + SPARE_ID_BYTES * SPARE_IDS)
+      .setResources(instructions + SPARE_ID_INSTRUCTIONS * SPARE_IDS, diskReadBytes, writeBytes + SPARE_ID_BYTES * SPARE_IDS)
       .appendFootprint([], spare)
       .setResourceFee(fee),
   };

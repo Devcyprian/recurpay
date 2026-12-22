@@ -119,7 +119,7 @@ pnpm test:e2e
 - **Testnet only, and not audited.** See [SECURITY.md](SECURITY.md).
 - A budget is a limit, not a deposit. The subscriber needs the money in the wallet on the day.
 - Stellar caps an allowance at about six months. Longer subscriptions must be extended by the subscriber, and the portal says when.
-- If more than six people subscribe or create plans in the same ledger, some are asked to try again. Nothing is charged.
+- If more than 20 others subscribe (or create plans) in the seconds while someone is signing, that person is asked to try again. Nothing is charged.
 - The keeper takes about one payment per ledger, roughly 700 an hour.
 - A free trial can be used again by cancelling and subscribing once more.
 - Changing plan works in the SDK, but has no screen in the app.

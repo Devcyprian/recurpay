@@ -5,7 +5,7 @@ import { chain, deployment, usdc } from "./helpers.js";
 
 test("people subscribing in the same moment do not get in each other's way", async () => {
   const plan = await chain.getPlan(deployment.demo.plans[0]!.id);
-  const people = Array.from({ length: 6 }, () => Keypair.random());
+  const people = Array.from({ length: 15 }, () => Keypair.random());
   await Promise.all(people.map((p) => fund(deployment, chain, p.publicKey())));
   const { liveUntil } = await chain.expiryFor(plan.periodSecs * 2);
   const ids = await Promise.all(
@@ -21,7 +21,7 @@ test("people subscribing in the same moment do not get in each other's way", asy
 
 test("one transaction straight after another is accepted", async () => {
   await Promise.all(
-    Array.from({ length: 5 }, async () => {
+    Array.from({ length: 8 }, async () => {
       const merchant = Keypair.random();
       await fund(deployment, chain, merchant.publicKey());
       const terms = { token: usdc.contractId, amount: 1n, periodSecs: 3600 };
