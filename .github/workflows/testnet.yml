@@ -1,0 +1,26 @@
+# Runs against live testnet, so it is kept apart from CI: a testnet problem
+# must not block a pull request.
+name: Testnet
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: testnet
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      # Uses new throwaway accounts, so it needs no repository secrets.
+      - run: pnpm exec tsx scripts/smoke.ts testnet

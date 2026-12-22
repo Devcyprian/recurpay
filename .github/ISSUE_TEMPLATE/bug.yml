@@ -1,0 +1,22 @@
+name: Bug
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Can someone lose money through this? Do not open an issue. Follow SECURITY.md instead.
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include a transaction hash or subscription number if you have one. }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to repeat it }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes: { label: Commit, browser and wallet }

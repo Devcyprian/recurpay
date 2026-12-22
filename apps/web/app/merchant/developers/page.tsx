@@ -116,8 +116,8 @@ function Endpoints() {
       )}
       <form className="flex flex-wrap items-end gap-3" onSubmit={add}>
         <label className="field min-w-0 flex-1 basis-72">
-          <span>Endpoint URL</span>
-          <input className="input" name="url" type="url" required maxLength={500} placeholder="https://example.com/webhooks/recurpay" />
+          <span>Endpoint URL, starting with https://</span>
+          <input className="input" name="url" type="url" required maxLength={500} />
         </label>
         <button className="btn btn-main" disabled={action.busy}>
           Add endpoint

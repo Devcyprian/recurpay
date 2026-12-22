@@ -171,7 +171,7 @@ function NewPlan({ onDone }: { onDone: () => void }) {
       <div className="grid grid-cols-[1fr_7rem] gap-3">
         <label className="field">
           <span>Price</span>
-          <input className="input num" name="amount" required inputMode="decimal" placeholder="10.00" />
+          <input className="input num" name="amount" required inputMode="decimal" />
         </label>
         <label className="field">
           <span>Token</span>

@@ -23,7 +23,7 @@ it("writes durations in the largest unit that fits", () => {
 
 it("writes money without losing a digit", () => {
   expect(money(12_345_678_900_000_001n, XLM)).toBe("1,234,567,890.0000001 XLM");
-  expect(money("5000000", XLM)).toBe("0.5 XLM");
+  expect(money("5000000", XLM)).toBe("0.50 XLM");
   expect(money(1n, "C-UNLISTED")).toMatch(/unknown token$/);
 });
 

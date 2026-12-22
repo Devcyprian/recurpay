@@ -1,0 +1,19 @@
+name: Improvement
+description: Something RecurPay should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: context
+    attributes: { label: Context, description: Who needs this, and why }
+    validations: { required: true }
+  - type: textarea
+    id: current
+    attributes: { label: Current behaviour }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: What done looks like, description: Points someone can check }
+    validations: { required: true }
+  - type: dropdown
+    id: complexity
+    attributes: { label: Suggested complexity, options: [Trivial, Medium, High] }
