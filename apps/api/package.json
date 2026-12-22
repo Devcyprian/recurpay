@@ -1,0 +1,28 @@
+{
+  "name": "@recurpay/api",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsup src/main.ts src/once.ts --format esm --clean --target node22 && cp -r migrations dist/",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
+    "worker:once": "node dist/once.js",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.1.0",
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/type-provider-typebox": "^6.1.0",
+    "@recurpay/sdk": "workspace:*",
+    "@stellar/stellar-sdk": "17.5.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "typebox": "^1.0.0"
+  },
+  "devDependencies": { "@types/pg": "^8.15.0" }
+}
