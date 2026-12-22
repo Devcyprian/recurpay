@@ -1,6 +1,6 @@
 import { nativeToScVal, xdr, type rpc } from "@stellar/stellar-sdk";
-import { describe, expect, it } from "vitest";
-import { decodeEvent, formatAmount, fromHostError, isWalletAddress, parseAmount } from "../src/index.js";
+import { describe, expect, it, vi } from "vitest";
+import { RecurPayClient, decodeEvent, formatAmount, fromHostError, isWalletAddress, parseAmount } from "../src/index.js";
 import { signWebhook, verifyWebhook } from "../src/webhooks.js";
 
 const MERCHANT = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
@@ -104,5 +104,35 @@ describe("webhooks", () => {
     await expect(verifyWebhook(body, header, "whsec_a", { now: 1301 })).rejects.toThrow("old");
     await expect(verifyWebhook(body, "nope", "whsec_a")).rejects.toThrow("malformed");
     await expect(verifyWebhook(body, null, "whsec_a")).rejects.toThrow("malformed");
+  });
+});
+
+describe("a busy node", () => {
+  /** A node that turns away the first `refusals` simulations. */
+  const client = (refusals: number, error: unknown = { code: -32004, message: "preflight queue full; retry later" }) => {
+    const c = new RecurPayClient({ rpcUrl: "https://rpc.test", networkPassphrase: "test", contractId: TOKEN });
+    vi.spyOn(c.server, "getLatestLedger").mockResolvedValue({ sequence: 1, closeTime: "1" } as never);
+    const simulate = vi.spyOn(c.server, "simulateTransaction").mockImplementation(async () => {
+      if (refusals-- > 0) throw error;
+      return { result: { retval: xdr.ScVal.scvBool(true) } } as never;
+    });
+    return { simulate, isActive: () => c.isActive(MERCHANT, 1) };
+  };
+  it("is asked again until it answers", async () => {
+    const { simulate, isActive } = client(2);
+    await expect(isActive()).resolves.toBe(true);
+    expect(simulate).toHaveBeenCalledTimes(3);
+  });
+  it("is given up on in the end, with a readable message", async () => {
+    vi.useFakeTimers();
+    const result = expect(client(99).isActive()).rejects.toThrow("very busy");
+    await vi.runAllTimersAsync();
+    await result;
+    vi.useRealTimers();
+  });
+  it("does not hide other failures", async () => {
+    const { simulate, isActive } = client(1, new Error("offline"));
+    await expect(isActive()).rejects.toThrow("offline");
+    expect(simulate).toHaveBeenCalledTimes(1);
   });
 });

@@ -29,6 +29,8 @@ import {
 const READ_SOURCE = StrKey.encodeEd25519PublicKey(new Uint8Array(32) as Buffer);
 /** The most we offer above the resource fee, in stroops. The network charges the going rate. */
 const INCLUSION_FEE = String(Number(BASE_FEE) * 100);
+/** The RPC error code for a full simulation queue. */
+const NODE_BUSY = -32004;
 const TX_TIMEOUT_SECS = 180;
 /**
  * Ids are sequential, so a transaction that lands just behind someone else's gets
@@ -301,7 +303,7 @@ export class RecurPayClient {
         .setSorobanData((archived ? data.setReadWrite(keys) : data.setReadOnly(keys)).build())
         .setTimeout(TX_TIMEOUT_SECS)
         .build();
-      const sim = await this.server.simulateTransaction(tx);
+      const sim = await this.simulate(tx);
       if (rpc.Api.isSimulationError(sim)) throw fromHostError(sim.error);
       const ready = rpc.assembleTransaction(tx, sim).build();
       const { hash, ledger } = await this.submit(await sign(ready.toXDR(), this.signOpts(payer)));
@@ -323,6 +325,19 @@ export class RecurPayClient {
     return turn;
   }
 
+  /** A busy node turns simulations away with "retry later". So we do, a little later each time. */
+  private async simulate(tx: Transaction, leeway?: typeof LEEWAY): Promise<rpc.Api.SimulateTransactionResponse> {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.server.simulateTransaction(tx, leeway);
+      } catch (error) {
+        if ((error as { code?: unknown } | null)?.code !== NODE_BUSY) throw error;
+        if (attempt === 6) throw new RecurPayError("The network is very busy. Please try again in a moment.", "Submission");
+        await new Promise((r) => setTimeout(r, (250 + Math.random() * 250) * attempt));
+      }
+    }
+  }
+
   private signOpts(address: string) {
     return { networkPassphrase: this.config.networkPassphrase, address };
   }
@@ -341,7 +356,7 @@ export class RecurPayClient {
 
   private async read<T>(method: string, args: xdr.ScVal[], contractId = this.config.contractId): Promise<T> {
     const tx = await this.build(new Account(READ_SOURCE, "0"), new Contract(contractId).call(method, ...args));
-    const sim = await this.server.simulateTransaction(tx);
+    const sim = await this.simulate(tx);
     if (rpc.Api.isSimulationError(sim)) throw fromHostError(sim.error);
     return scValToNative(sim.result!.retval) as T;
   }
@@ -359,7 +374,7 @@ export class RecurPayClient {
   ): Promise<TxResult<T>> {
     const op = new Contract(this.config.contractId).call(method, ...args);
     let tx = await this.build(await this.server.getAccount(source), op);
-    let sim = await this.server.simulateTransaction(tx, LEEWAY);
+    let sim = await this.simulate(tx, LEEWAY);
 
     if (rpc.Api.isSimulationRestore(sim)) {
       // Storage this call needs has been archived. Bring it back first.
@@ -373,7 +388,7 @@ export class RecurPayClient {
         .build();
       await this.submit(await sign(restore.toXDR(), this.signOpts(source)));
       tx = await this.build(await this.server.getAccount(source), op);
-      sim = await this.server.simulateTransaction(tx, LEEWAY);
+      sim = await this.simulate(tx, LEEWAY);
     }
     if (rpc.Api.isSimulationError(sim)) throw fromHostError(sim.error);
 
