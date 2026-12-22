@@ -112,7 +112,7 @@ pnpm test
 pnpm test:e2e
 ```
 
-`cargo test` covers the contract, including a randomised test that payments never exceed a budget. `pnpm test` covers the SDK, button, API (needs PostgreSQL) and web helpers. `pnpm test:e2e` starts a private Stellar network with a clock that can be moved forward, deploys the real contract, and drives the app in a browser through a whole subscription: create, subscribe, renew, fail, recover, refund, cancel. It needs Docker, Rust and Stellar CLI.
+`cargo test` covers the contract, including a randomised test that payments never exceed a budget. `pnpm test` covers the SDK, button, API (needs `docker compose up -d`) and web helpers. `pnpm test:e2e` starts a private Stellar network with a clock that can be moved forward, deploys the real contract, and drives the app in a browser through a whole subscription: create, subscribe, renew, fail, recover, refund, cancel. It needs Docker, Rust and Stellar CLI.
 
 ## Limits
 
