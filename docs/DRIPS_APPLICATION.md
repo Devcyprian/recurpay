@@ -16,4 +16,6 @@ _For the applicant to complete truthfully._
 - Payment recovered after a failure: https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e
 - First payment on subscribing: https://stellar.expert/explorer/testnet/tx/79ba34135053f4da15806b02394eb081214198bbc8c571d1a3af736dccc700b7
 
-Add these once they exist: live demo, its `/docs` page, the repository's `docs/ARCHITECTURE.md`, and a demo video.
+- Architecture: https://github.com/Devcyprian/recurpay/blob/main/docs/ARCHITECTURE.md
+
+Add these once they exist: live demo, its `/docs` page, and a demo video.
