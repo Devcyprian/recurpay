@@ -125,8 +125,8 @@ A call extends only the records it touches, to 7 days once less than 3 are left.
 |---|---|
 | `GET /health`, `GET /ready` | public |
 | `GET /v1/auth/challenge`, `POST`, `GET`, `DELETE /v1/auth/session` | sign-in |
-| `GET /v1/plans`, `GET /v1/plans/:id` | public |
-| `PATCH /v1/plans/:id` | merchant who owns the plan |
+| `GET /v1/plans/:id` | public |
+| `GET /v1/plans`, `PATCH /v1/plans/:id` | merchant, own plans only |
 | `GET /v1/subscriptions`, `GET /v1/charges`, `GET /v1/charges.csv` | signed in, own data only |
 | `GET /v1/metrics/mrr` | merchant |
 | `GET`, `POST /v1/webhooks`, `DELETE /v1/webhooks/:id`, `POST /v1/webhooks/:id/test` | merchant |

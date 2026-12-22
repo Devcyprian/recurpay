@@ -27,7 +27,7 @@ export function Header() {
         </Link>
         <nav aria-label="Main" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
           {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="nav-link" aria-current={path.startsWith(href) ? "page" : undefined}>
+            <Link key={href} href={href} className="nav-link" aria-current={(path === href || path.startsWith(`${href}/`)) ? "page" : undefined}>
               {label}
             </Link>
           ))}

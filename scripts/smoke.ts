@@ -6,7 +6,8 @@ import { fund, networkArg, readDeployment, saveDeployment, secretKey, signerFor 
 
 const d = readDeployment(networkArg());
 const client = new RecurPayClient(d);
-const merchant = secretKey("DEMO_MERCHANT_SECRET");
+// New accounts each time, so the demo merchant's dashboard stays clean.
+const merchant = Keypair.random();
 const keeper = secretKey("KEEPER_SECRET");
 const alice = Keypair.random();
 const [m, a, k] = [merchant, alice, keeper].map((p) => p.publicKey()) as [string, string, string];
@@ -82,11 +83,12 @@ async function waitUntil(time: number) {
 }
 
 console.log(`Smoke test on ${d.network}, contract ${d.contractId}`);
-await fund(d, client, a);
+for (const address of [a, m]) await fund(d, client, address);
 
 let token = d.tokens.find((t) => t.code === "USDC")!;
 try {
   assert.ok((await getUsdc(token)).balance >= parseAmount("5"));
+  await client.addTrustline(m, token, signM);
 } catch (error) {
   console.log(`  No test USDC available (${String(error)}); using XLM for this run`);
   token = d.tokens.find((t) => t.code === "XLM")!;
@@ -121,6 +123,8 @@ assert.equal(recovered.budgetRemaining, price * 2n);
 await step("refund", client.refund(m, sub, price, signM));
 await step("cancel", client.cancel(a, sub, false, signA));
 await step("merchantCancel", client.merchantCancel(m, paid, signM));
+await step("pausePlan", client.setPlanActive(m, instant, false, signM));
+assert.equal((await client.getPlan(instant)).active, false);
 assert.equal(await step("releaseUnused", client.releaseUnused(a, token.contractId, signA)), 0n);
 assert.equal(await client.isActive(a, trial), false);
 

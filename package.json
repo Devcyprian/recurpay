@@ -8,6 +8,8 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "setup": "pnpm build:packages && tsx scripts/setup.ts",
+    "dev": "pnpm --parallel --filter './apps/*' dev",
     "build": "pnpm -r --sort build",
     "build:packages": "pnpm --filter './packages/*' build",
     "lint": "eslint . --max-warnings 0 && pnpm --filter @recurpay/web lint",

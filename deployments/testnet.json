@@ -4,10 +4,10 @@
   "networkPassphrase": "Test SDF Network ; September 2015",
   "friendbotUrl": "https://friendbot.stellar.org",
   "explorerUrl": "https://stellar.expert/explorer/testnet",
-  "contractId": "CA3XHW67P342UP7E43YN7APD6ZLXDMNU3X7IOVQLHWXDGM3C3TQMZWU7",
+  "contractId": "CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ",
   "wasmHash": "25d8aaa9be268ea8c3cc1e9dcf845337ff6ddf0b9c265c2a2cec4c4695ddf289",
-  "deployedLedger": 6382100,
-  "deployedAt": "2026-12-22T10:09:28.223Z",
+  "deployedLedger": 6382210,
+  "deployedAt": "2026-12-22T10:18:38.736Z",
   "tokens": [
     {
       "code": "USDC",
@@ -36,21 +36,22 @@
     ]
   },
   "transactions": {
-    "upload": "defb35d361db56841e5498ca73210a72e4f6f5ac6d03163984df29b127fb96f6",
-    "deploy": "c2d6aa8310a00250f14b62fd76ac844b0793df2dea22ed95611b7fcd02b1e1a0",
-    "demoPlan": "3f5256de6a2f932f95342af867187adb870b481a980ead0ded818038c8ea6f8f",
-    "createPlan": "3511fcd9760df8eec93a77dfd58a93a8645ec10bb31f446f787c17e672d358f6",
-    "createTrialPlan": "537c30911ccb75ffe1edb7cc53fd9df49308c281372266d2a837b83aaf13a637",
-    "subscribe": "7f10c50eac84b63d4f68b13778f6e6ea38d1c334c881d609b0b00bbce5f156cb",
-    "subscribeTrial": "a144597de30bab78135bee6533c94bb1baa9649962c819086852cdb7d25fde4a",
-    "revoke": "6293959dd0bae8a2eab3ba70914a10f17184cab51accd62c313c600c74775726",
-    "chargeFailed": "2746c64b932a909eff6438a093bc167cb2df596c858f095d4ad8fc92c1934d88",
-    "topUp": "3d29fa9d10db45dff3decc6f278e0670d15aedc00ffc24eb13b1fbc14584a2e3",
-    "chargeRecovered": "b43d90ea0e166331670eb60469a2bd0f263720004730aa2ae5acb65e884a47dc",
-    "refund": "666d7c5f1962093376914733582579683b49994cfae463e45daf9a1dffc315c2",
-    "cancel": "93854a7321872ccc3c52fcef197ce6c9292e748f80da05a85d469074a17bb320",
-    "merchantCancel": "9d9ebefaf4e20e39e526a008129dba5e134535ed72c584bdcbb228d0c083636e",
-    "releaseUnused": "ac2e9c27aeb76f2ee8d2ca6e3b79780d5c8995f95e04a66bca1304a94cbbe4ba",
-    "extendContract": "ffd6eb2c5cce07cee89cd26066039a92d59943e69ca2909898b358c3b01ec19b"
+    "upload": "23a861c6c4630ea789fa76ef7a6a445d866ea6313c6e8e5e3ad4779cc3a8a64a",
+    "deploy": "935aede1ac25b918db75fa6cf8c10a11b6cb6290abe67c5591527a10ad150789",
+    "demoPlan": "4bc62cfa37b4b369eace4d0fc2f9440e4d35aef1b6a3d7a9ac51ed4718bdd04c",
+    "createPlan": "85dbb80769aabd32917f7131fee64d11e198b9d08e75c980165fa2a9ef0b744c",
+    "createTrialPlan": "53cf0b4563cd1f99ab52656161e85137e705b3802fbd26a541bf17317bf52f83",
+    "subscribe": "79ba34135053f4da15806b02394eb081214198bbc8c571d1a3af736dccc700b7",
+    "subscribeTrial": "5ad3027bb4f323bde5255824740b76a4fce014414138b3fe15b24cdfde1f2798",
+    "revoke": "85fa2695675795297d04cd0338ab4a9b6891e577339245663f9bda0db7cb7cca",
+    "chargeFailed": "64ed90ce89e99fb3d47c82343df9149b21000730bcc96e69cecf4cc791c3b22f",
+    "topUp": "c1b11584e1076632e9fa0b6532b00a0f59f490ebe6bd6fd977fabc2d0749da6a",
+    "chargeRecovered": "44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e",
+    "refund": "f9a78cd9fae4d39d4f9d50d65d92b16e14372107222404b82fb8893a11a65837",
+    "cancel": "59b97aa40ed2f2f3354cb9f665b05ad6f032b26d3e6796fd6293c1e56a2a4703",
+    "merchantCancel": "982ba5f0590ebeec323e86789c6d7d6a9ebe2127d3df97ecc9d6e74d87ca0339",
+    "pausePlan": "052f00a8ef0a27fb5afba5ebbb341abe35d128bc703595ea6fe7b1ac83bc55cc",
+    "releaseUnused": "4a50a840c66a3528aadf072fa6bac15d0c18ed23ee9c48e1f29e90ae3e9f7f68",
+    "extendContract": "f74978082be4af455db097d237e38c4d9ee88c82d099b47040ab8b76f51bd2c3"
   }
 }

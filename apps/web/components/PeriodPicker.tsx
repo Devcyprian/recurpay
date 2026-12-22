@@ -28,7 +28,7 @@ export function PeriodPicker({ value, onChange, label, hint }: { value: number; 
           </button>
         </div>
         {PRESETS.map((n) => (
-          <button key={n} type="button" className={`btn num px-3 ${n === value ? "border-ink" : ""}`} aria-pressed={n === value} onClick={() => set(n)}>
+          <button key={n} type="button" className={`btn num px-3 ${n === value ? "border-ink bg-ink text-surface hover:bg-ink" : ""}`} aria-pressed={n === value} onClick={() => set(n)}>
             {n}
           </button>
         ))}
