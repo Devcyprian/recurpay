@@ -127,6 +127,6 @@ pnpm test:e2e
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains the setup and what we look for. There are 18 [starter issues](docs/issues), each with files to look at and how to test it. Choices and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the setup and what we look for. There are 18 [open starter issues](https://github.com/Devcyprian/recurpay/issues?q=is%3Aissue+is%3Aopen+label%3Astarter), each with files to look at and how to test it. Choices and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 [MIT licence](LICENSE)
