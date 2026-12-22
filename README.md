@@ -5,7 +5,7 @@ Recurring USDC payments on Stellar for merchants who bill monthly, where each su
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1b1f3b)](LICENSE) **Testnet, unaudited. Do not use with real money.**
 
 **Contract on testnet:** [`CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ`](https://stellar.expert/explorer/testnet/contract/CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ)
-**A real renewal** after a failed payment was put right: [`44866de7…`](https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e)
+**A real payment,** taken after an earlier one failed and the subscriber put it right: [`44866de7…`](https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e)
 **Every step of a subscription's life**, with its transaction: [`deployments/testnet.json`](deployments/testnet.json)
 
 | Token | Testnet contract |
