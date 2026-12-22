@@ -15,7 +15,7 @@ _For the applicant to complete truthfully._
 - Contract: https://stellar.expert/explorer/testnet/contract/CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ
 - Payment recovered after a failure: https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e
 - First payment on subscribing: https://stellar.expert/explorer/testnet/tx/79ba34135053f4da15806b02394eb081214198bbc8c571d1a3af736dccc700b7
-
+- Hourly renewal taken by the keeper: https://stellar.expert/explorer/testnet/tx/18bbe665c240ce206911f46e877b8f1b6ff0fa7baec863e15620eb32dfe9c6d1
 - Architecture: https://github.com/Devcyprian/recurpay/blob/main/docs/ARCHITECTURE.md
 
 Add these once they exist: live demo, its `/docs` page, and a demo video.

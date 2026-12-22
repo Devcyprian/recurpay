@@ -52,6 +52,7 @@
     "merchantCancel": "982ba5f0590ebeec323e86789c6d7d6a9ebe2127d3df97ecc9d6e74d87ca0339",
     "pausePlan": "052f00a8ef0a27fb5afba5ebbb341abe35d128bc703595ea6fe7b1ac83bc55cc",
     "releaseUnused": "4a50a840c66a3528aadf072fa6bac15d0c18ed23ee9c48e1f29e90ae3e9f7f68",
-    "extendContract": "f74978082be4af455db097d237e38c4d9ee88c82d099b47040ab8b76f51bd2c3"
+    "extendContract": "f74978082be4af455db097d237e38c4d9ee88c82d099b47040ab8b76f51bd2c3",
+    "keeperRenewal": "18bbe665c240ce206911f46e877b8f1b6ff0fa7baec863e15620eb32dfe9c6d1"
   }
 }

@@ -4,8 +4,9 @@ Recurring USDC payments on Stellar for merchants who bill monthly, where each su
 
 [![CI](https://github.com/Devcyprian/recurpay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Devcyprian/recurpay/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1b1f3b)](LICENSE) **Testnet, unaudited. Do not use with real money.**
 
-**Contract on testnet:** [`CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ`](https://stellar.expert/explorer/testnet/contract/CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ)
-**A real payment,** taken after an earlier one failed and the subscriber put it right: [`44866de7…`](https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e)
+**Contract on testnet:** [`CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ`](https://stellar.expert/explorer/testnet/contract/CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ)  
+**A real payment,** taken after an earlier one failed and the subscriber put it right: [`44866de7…`](https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e)  
+**A real hourly renewal,** taken by the keeper with nobody signing: [`18bbe665…`](https://stellar.expert/explorer/testnet/tx/18bbe665c240ce206911f46e877b8f1b6ff0fa7baec863e15620eb32dfe9c6d1)  
 **Every step of a subscription's life**, with its transaction: [`deployments/testnet.json`](deployments/testnet.json)
 
 | Token | Testnet contract |
