@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "button": "cp ../../packages/checkout/dist/button.global.js public/button.js",
+    "button": "mkdir -p public && cp ../../packages/checkout/dist/button.global.js public/button.js",
     "dev": "pnpm run button && next dev",
     "build": "pnpm run button && next build",
     "start": "next start",
