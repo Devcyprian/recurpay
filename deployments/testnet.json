@@ -1,0 +1,56 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "friendbotUrl": "https://friendbot.stellar.org",
+  "explorerUrl": "https://stellar.expert/explorer/testnet",
+  "contractId": "CA3XHW67P342UP7E43YN7APD6ZLXDMNU3X7IOVQLHWXDGM3C3TQMZWU7",
+  "wasmHash": "25d8aaa9be268ea8c3cc1e9dcf845337ff6ddf0b9c265c2a2cec4c4695ddf289",
+  "deployedLedger": 6382100,
+  "deployedAt": "2026-12-22T10:09:28.223Z",
+  "tokens": [
+    {
+      "code": "USDC",
+      "contractId": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+      "issuer": "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+    },
+    {
+      "code": "XLM",
+      "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+    }
+  ],
+  "demo": {
+    "merchant": "GBUPHOZTQZJPJXHN3JUMCZ6H3VG3S22JNVFVNRMSEEZPNKXESTSNWVXS",
+    "merchantName": "Corner Press",
+    "plans": [
+      {
+        "id": 1,
+        "name": "Hourly dispatch",
+        "description": "A demo plan that renews every hour, so you can watch a renewal happen. Paid in test XLM."
+      },
+      {
+        "id": 2,
+        "name": "Monthly reader",
+        "description": "A typical monthly plan with a 7-day free trial. Paid in test USDC."
+      }
+    ]
+  },
+  "transactions": {
+    "upload": "defb35d361db56841e5498ca73210a72e4f6f5ac6d03163984df29b127fb96f6",
+    "deploy": "c2d6aa8310a00250f14b62fd76ac844b0793df2dea22ed95611b7fcd02b1e1a0",
+    "demoPlan": "3f5256de6a2f932f95342af867187adb870b481a980ead0ded818038c8ea6f8f",
+    "createPlan": "3511fcd9760df8eec93a77dfd58a93a8645ec10bb31f446f787c17e672d358f6",
+    "createTrialPlan": "537c30911ccb75ffe1edb7cc53fd9df49308c281372266d2a837b83aaf13a637",
+    "subscribe": "7f10c50eac84b63d4f68b13778f6e6ea38d1c334c881d609b0b00bbce5f156cb",
+    "subscribeTrial": "a144597de30bab78135bee6533c94bb1baa9649962c819086852cdb7d25fde4a",
+    "revoke": "6293959dd0bae8a2eab3ba70914a10f17184cab51accd62c313c600c74775726",
+    "chargeFailed": "2746c64b932a909eff6438a093bc167cb2df596c858f095d4ad8fc92c1934d88",
+    "topUp": "3d29fa9d10db45dff3decc6f278e0670d15aedc00ffc24eb13b1fbc14584a2e3",
+    "chargeRecovered": "b43d90ea0e166331670eb60469a2bd0f263720004730aa2ae5acb65e884a47dc",
+    "refund": "666d7c5f1962093376914733582579683b49994cfae463e45daf9a1dffc315c2",
+    "cancel": "93854a7321872ccc3c52fcef197ce6c9292e748f80da05a85d469074a17bb320",
+    "merchantCancel": "9d9ebefaf4e20e39e526a008129dba5e134535ed72c584bdcbb228d0c083636e",
+    "releaseUnused": "ac2e9c27aeb76f2ee8d2ca6e3b79780d5c8995f95e04a66bca1304a94cbbe4ba",
+    "extendContract": "ffd6eb2c5cce07cee89cd26066039a92d59943e69ca2909898b358c3b01ec19b"
+  }
+}
