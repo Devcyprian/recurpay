@@ -1,0 +1,12 @@
+# PostgreSQL for local development.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: recurpay
+      POSTGRES_PASSWORD: recurpay
+      POSTGRES_DB: recurpay
+    ports: ["5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+volumes:
+  postgres:
