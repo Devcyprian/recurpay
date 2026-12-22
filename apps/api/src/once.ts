@@ -12,6 +12,7 @@ const jobs = makeJobs(config, db, {
 });
 
 await jobs.index();
+await jobs.extend();
 while ((await jobs.keep()) > 0) await jobs.index();
 await jobs.index();
 while ((await jobs.deliver()) > 0);

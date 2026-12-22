@@ -77,7 +77,7 @@ it("retries with growing gaps, then gives up", async () => {
   expect(d).toMatchObject({ status: "pending", attempts: 1, response_status: 500 });
   expect(d.next_attempt_at.getTime()).toBeGreaterThan(Date.now() + 50_000);
   expect(await deliverOnce(db, true)).toBe(0);
-  for (const _ of RETRY_DELAYS) {
+  for (let i = 0; i < RETRY_DELAYS.length; i++) {
     await dueNow();
     await deliverOnce(db, true);
   }

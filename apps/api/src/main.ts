@@ -30,10 +30,19 @@ async function every(ms: number, name: string, job: () => Promise<unknown>) {
   }
 }
 
+let extendAt = 0;
+async function keep() {
+  if (Date.now() >= extendAt) {
+    extendAt = Date.now() + 3_600_000;
+    await jobs.extend().catch((error) => app.log.error(error, "could not extend the contract's storage"));
+  }
+  await jobs.keep();
+}
+
 if (config.role !== "worker") await app.listen({ host: config.host, port: config.port });
 if (config.role !== "api") {
   app.log.info(`Keeper account ${config.keeper.publicKey()}`);
-  running.push(every(2000, "indexer", jobs.index), every(5000, "keeper", jobs.keep), every(1000, "webhooks", jobs.deliver));
+  running.push(every(2000, "indexer", jobs.index), every(5000, "keeper", keep), every(1000, "webhooks", jobs.deliver));
 }
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

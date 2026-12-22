@@ -21,10 +21,10 @@ const snake = (key: string) => key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}
 export async function queueWebhook(tx: Tx, e: RecurPayEvent, type: WebhookEventType): Promise<void> {
   const { rows } = await tx.query<{ id: string }>("SELECT id FROM webhook_endpoints WHERE merchant = $1", [e.merchant]);
   if (!rows.length || !("subId" in e)) return;
-  const { id, closedAt, ledger, type: _type, ...rest } = e;
+  const { id, closedAt, ledger, ...rest } = e;
   const { rows: subs } = await tx.query("SELECT subscriber, plan_id, token FROM subscriptions WHERE id = $1", [e.subId]);
   const data: Record<string, unknown> = { ...subs[0], ledger };
-  for (const [key, value] of Object.entries(rest)) data[snake(key)] = typeof value === "bigint" ? value.toString() : value;
+  for (const [key, value] of Object.entries(rest)) if (key !== "type") data[snake(key)] = typeof value === "bigint" ? value.toString() : value;
   for (const row of rows) await insertDelivery(tx, row.id, { id, type, created: closedAt, data });
 }
 

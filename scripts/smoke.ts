@@ -124,5 +124,11 @@ await step("merchantCancel", client.merchantCancel(m, paid, signM));
 assert.equal(await step("releaseUnused", client.releaseUnused(a, token.contractId, signA)), 0n);
 assert.equal(await client.isActive(a, trial), false);
 
+// The keeper pays the contract's own rent. Extending a fresh contract is nearly free.
+assert.equal(await client.extendContract(k, signK), null);
+const extended = await client.extendContract(k, signK, Infinity);
+assert.ok(extended);
+await step("extendContract", Promise.resolve(extended));
+
 saveDeployment(d);
 console.log(`Smoke test passed. Hashes saved in deployments/${d.network}.json`);

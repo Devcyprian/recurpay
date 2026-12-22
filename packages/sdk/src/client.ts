@@ -8,6 +8,7 @@ import {
   TransactionBuilder,
   nativeToScVal,
   rpc,
+  SorobanDataBuilder,
   scValToNative,
   xdr,
   type Transaction,
@@ -38,6 +39,10 @@ const SPARE_IDS = 6;
 const SPARE_ID_FEE = 25_000n;
 /** Slots that others have filled count as written, even though we leave them alone. */
 const SPARE_ID_BYTES = 1000;
+
+/** In ledgers: the contract's code is extended to 7 days once less than 3 are left. */
+const EXTEND_BELOW = 51_840;
+const EXTEND_TO = 120_959;
 /** Room for state that changes between simulation and execution. Unused room costs almost nothing. */
 const LEEWAY = { cpuInstructions: 1_000_000 };
 
@@ -262,6 +267,43 @@ export class RecurPayClient {
       const tx = await this.build(await this.server.getAccount(owner), op);
       const { hash, ledger } = await this.submit(await sign(tx.toXDR(), this.signOpts(owner)));
       return { hash, ledger, value: undefined };
+    });
+
+  /**
+   * Pay rent for the contract's own code and settings. Anyone may, and the keeper
+   * does it regularly so that no subscriber has to. Extends to 7 days when less
+   * than `below` ledgers (3 days) are left, and restores the contract if it was archived.
+   */
+  extendContract = (payer: string, sign: Signer, below = EXTEND_BELOW): Promise<TxResult<number> | null> =>
+    this.inTurn(payer, async () => {
+      const instanceKey = new Contract(this.config.contractId).getFootprint();
+      const instance = (await this.server.getLedgerEntries(instanceKey)).entries[0];
+      if (instance?.val.type !== "contractData" || instance.val.contractData.val.type !== "scvContractInstance") {
+        throw new RecurPayError("The contract does not exist on this network.", "Simulation");
+      }
+      const { executable } = instance.val.contractData.val.instance;
+      if (executable.type !== "contractExecutableWasm") throw new RecurPayError("Not a deployed contract.", "Simulation");
+      const codeKey = xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({ hash: executable.wasmHash }));
+      const { entries, latestLedger } = await this.server.getLedgerEntries(instanceKey, codeKey);
+      const ends = Math.min(...entries.map((e) => e.liveUntilLedgerSeq ?? 0));
+      if (ends - latestLedger > below) return null;
+
+      const archived = ends <= latestLedger;
+      const keys = [instanceKey, codeKey];
+      const data = new SorobanDataBuilder();
+      const tx = new TransactionBuilder(await this.server.getAccount(payer), {
+        fee: INCLUSION_FEE,
+        networkPassphrase: this.config.networkPassphrase,
+      })
+        .addOperation(archived ? Operation.restoreFootprint({}) : Operation.extendFootprintTtl({ extendTo: EXTEND_TO }))
+        .setSorobanData((archived ? data.setReadWrite(keys) : data.setReadOnly(keys)).build())
+        .setTimeout(TX_TIMEOUT_SECS)
+        .build();
+      const sim = await this.server.simulateTransaction(tx);
+      if (rpc.Api.isSimulationError(sim)) throw fromHostError(sim.error);
+      const ready = rpc.assembleTransaction(tx, sim).build();
+      const { hash, ledger } = await this.submit(await sign(ready.toXDR(), this.signOpts(payer)));
+      return { hash, ledger, value: archived ? 0 : latestLedger + EXTEND_TO };
     });
 
   // ---- plumbing ----

@@ -48,7 +48,6 @@ impl RecurPay {
         if trial_secs > MAX_PERIOD || grace_secs > MAX_PERIOD {
             return Err(Error::InvalidDuration);
         }
-        storage::bump_instance(&e);
         let id = storage::next_id(&e, DataKey::PlanCount);
         storage::set_plan(
             &e,
@@ -81,7 +80,6 @@ impl RecurPay {
     pub fn set_plan_active(e: Env, plan_id: u64, active: bool) -> Result<(), Error> {
         let mut plan = storage::plan(&e, plan_id)?;
         plan.merchant.require_auth();
-        storage::bump_instance(&e);
         plan.active = active;
         storage::set_plan(&e, &plan);
         events::PlanStatus {
@@ -103,7 +101,6 @@ impl RecurPay {
         live_until: u32,
     ) -> Result<u64, Error> {
         subscriber.require_auth();
-        storage::bump_instance(&e);
         let plan = storage::plan(&e, plan_id)?;
         if !plan.active {
             return Err(Error::PlanInactive);
@@ -179,7 +176,6 @@ impl RecurPay {
 
     /// Take at most one payment, and only when it is due. Anyone may call this.
     pub fn charge(e: Env, sub_id: u64) -> Result<ChargeOutcome, Error> {
-        storage::bump_instance(&e);
         let mut sub = storage::sub(&e, sub_id)?;
         if sub.status == Status::Cancelled {
             return Ok(ChargeOutcome::Cancelled);
@@ -227,7 +223,6 @@ impl RecurPay {
     pub fn top_up(e: Env, sub_id: u64, extra: i128, live_until: u32) -> Result<(), Error> {
         let mut sub = storage::sub(&e, sub_id)?;
         sub.subscriber.require_auth();
-        storage::bump_instance(&e);
         require_live(&sub)?;
         let live_until = add_budget(&e, &mut sub, extra, live_until)?;
         events::ToppedUp {
@@ -246,7 +241,6 @@ impl RecurPay {
     pub fn cancel(e: Env, sub_id: u64, at_period_end: bool) -> Result<(), Error> {
         let mut sub = storage::sub(&e, sub_id)?;
         sub.subscriber.require_auth();
-        storage::bump_instance(&e);
         // A scheduled cancellation may still be turned into an immediate one.
         if sub.status == Status::Cancelled || (at_period_end && sub.cancel_at_period_end) {
             return Err(Error::NotLive);
@@ -282,7 +276,6 @@ impl RecurPay {
     pub fn merchant_cancel(e: Env, sub_id: u64) -> Result<(), Error> {
         let mut sub = storage::sub(&e, sub_id)?;
         sub.merchant.require_auth();
-        storage::bump_instance(&e);
         if sub.status == Status::Cancelled {
             return Err(Error::NotLive);
         }
@@ -294,7 +287,6 @@ impl RecurPay {
     /// result. Never raises it. Signed by the subscriber.
     pub fn release_unused(e: Env, subscriber: Address, token: Address) -> i128 {
         subscriber.require_auth();
-        storage::bump_instance(&e);
         let current =
             TokenClient::new(&e, &token).allowance(&subscriber, &e.current_contract_address());
         let target = current.min(live_budgets(&e, &subscriber, &token));
@@ -313,7 +305,6 @@ impl RecurPay {
     ) -> Result<(), Error> {
         let mut sub = storage::sub(&e, sub_id)?;
         sub.subscriber.require_auth();
-        storage::bump_instance(&e);
         require_live(&sub)?;
         if sub.status == Status::PastDue || e.ledger().timestamp() >= sub.next_charge_at {
             return Err(Error::PaymentDue);
@@ -359,7 +350,6 @@ impl RecurPay {
     pub fn refund(e: Env, sub_id: u64, amount: i128) -> Result<(), Error> {
         let mut sub = storage::sub(&e, sub_id)?;
         sub.merchant.require_auth();
-        storage::bump_instance(&e);
         if amount <= 0 {
             return Err(Error::InvalidAmount);
         }

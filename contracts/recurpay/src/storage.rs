@@ -4,10 +4,16 @@ use crate::{
 };
 use soroban_sdk::{Address, Env, IntoVal, TryFromVal, Val, Vec};
 
-/// Entries are kept alive for about 120 days (at 5 seconds a ledger) and are
-/// refreshed on use once less than about 90 days remain.
-const TTL_TARGET: u32 = 2_073_600;
-const TTL_THRESHOLD: u32 = 1_555_200;
+/// A call refreshes only the records it touches: to 7 days (at 5 seconds a
+/// ledger) once less than 3 days remain. Rent is paid by the caller and gets
+/// expensive when the network is full, so prepaying months here could make a
+/// call cost more than a transaction may pay. A record that does expire is
+/// archived, not lost: the next call that needs it restores it.
+///
+/// The contract's own code is by far the largest entry. Callers never pay for
+/// it; whoever runs the keeper extends it with a separate transaction.
+const TTL_TARGET: u32 = 120_960;
+const TTL_THRESHOLD: u32 = 51_840;
 
 fn ttl(e: &Env) -> (u32, u32) {
     let max = e.storage().max_ttl();
@@ -25,11 +31,6 @@ fn read<V: TryFromVal<Env, Val>>(e: &Env, key: &DataKey) -> Option<V> {
     let (threshold, target) = ttl(e);
     e.storage().persistent().extend_ttl(key, threshold, target);
     Some(value)
-}
-
-pub fn bump_instance(e: &Env) {
-    let (threshold, target) = ttl(e);
-    e.storage().instance().extend_ttl(threshold, target);
 }
 
 pub fn next_id(e: &Env, counter: DataKey) -> u64 {
