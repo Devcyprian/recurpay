@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. Look for [issues labelled `starter`](https://github.com/Devcyprian/recurpay/issues?q=is%3Aissue+is%3Aopen+label%3Astarter), each with files to look at and how to test it. Comment on an issue before starting something large, so two people do not do the same work.
+Thank you for helping. Look for [issues labelled `starter`](https://github.com/recur-pay-stellar/recurpay/issues?q=is%3Aissue+is%3Aopen+label%3Astarter), each with files to look at and how to test it. Comment on an issue before starting something large, so two people do not do the same work.
 
 ## Set up
 

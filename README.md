@@ -2,7 +2,7 @@
 
 Recurring USDC payments on Stellar for merchants who bill monthly, where each subscription can only ever spend its own budget.
 
-[![CI](https://github.com/Devcyprian/recurpay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Devcyprian/recurpay/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1b1f3b)](LICENSE) **Testnet, unaudited. Do not use with real money.**
+[![CI](https://github.com/recur-pay-stellar/recurpay/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/recur-pay-stellar/recurpay/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-1b1f3b)](LICENSE) **Testnet, unaudited. Do not use with real money.**
 
 **Contract on testnet:** [`CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ`](https://stellar.expert/explorer/testnet/contract/CATSJK2RSKQLAPGSMK2SQ33TED72K6IBDNX4GXAPPH6BBFYDNPW7OSCZ)  
 **A real payment,** taken after an earlier one failed and the subscriber put it right: [`44866de7…`](https://stellar.expert/explorer/testnet/tx/44866de70ce440f7b0006a11899007fb052c43bd35a5b9e48e101b372a770a4e)  
@@ -128,6 +128,6 @@ pnpm test:e2e
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) explains the setup and what we look for. There are 18 [open starter issues](https://github.com/Devcyprian/recurpay/issues?q=is%3Aissue+is%3Aopen+label%3Astarter), each with files to look at and how to test it. Choices and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) explains the setup and what we look for. There are 18 [open starter issues](https://github.com/recur-pay-stellar/recurpay/issues?q=is%3Aissue+is%3Aopen+label%3Astarter), each with files to look at and how to test it. Choices and their reasons are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 [MIT licence](LICENSE)
