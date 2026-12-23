@@ -83,7 +83,7 @@ async function waitUntil(time: number) {
 }
 
 console.log(`Smoke test on ${d.network}, contract ${d.contractId}`);
-for (const address of [a, m]) await fund(d, client, address);
+for (const address of [a, m, k]) await fund(d, client, address);
 
 let token = d.tokens.find((t) => t.code === "USDC")!;
 try {
