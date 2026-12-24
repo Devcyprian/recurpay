@@ -1,0 +1,42 @@
+# Render Blueprint for the API, indexer, keeper and webhook sender, with their database.
+# In Render: New > Blueprint, choose this repository, and fill in the values it asks for.
+# See docs/DEPLOYMENT.md. The web app is hosted separately, on Vercel.
+services:
+  - type: web
+    name: recurpay-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    # Free sleeps after 15 minutes without visitors, and takes no payments while asleep.
+    # Use 0.5c-512mb to keep it always on.
+    plan: free
+    region: virginia
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: RECURPAY_NETWORK
+        value: testnet
+      - key: ROLE
+        value: all
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: recurpay-db
+          property: connectionString
+      # Render asks for these three. They are never stored in this file.
+      - key: WEB_ORIGIN
+        sync: false
+      - key: KEEPER_SECRET
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+
+databases:
+  - name: recurpay-db
+    # Free expires after 30 days. Use 0.1c-256mb, with diskSizeGB: 1, to keep it.
+    plan: free
+    region: virginia
+    postgresMajorVersion: "17"
+    databaseName: recurpay
+    ipAllowList: [] # reachable from Render only

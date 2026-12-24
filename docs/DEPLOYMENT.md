@@ -36,6 +36,22 @@ Migrations run on start. Point the health check at `/health`. `/ready` also chec
 
 Never set `WEBHOOK_ALLOW_PRIVATE` on a public server. It is refused outside the local network.
 
+### On Render
+
+[`render.yaml`](../render.yaml) describes the service and its database.
+
+1. Deploy the web app first (step 3 below), so you know its address.
+2. In Render choose **New > Blueprint** and pick this repository.
+3. It asks for three values: `WEB_ORIGIN`, the web app's address with `https://` and no slash at the end, and `KEEPER_SECRET` and `AUTH_SECRET` from `.env`.
+4. When it is live, copy the service's address, set it as `API_URL` in Vercel, and redeploy the web app.
+
+The file uses Render's free plans, so nothing is charged. They have two limits:
+
+- **The service sleeps after 15 minutes without visitors** and takes about a minute to wake. No payments are taken while it sleeps. Due payments are taken when it wakes, and a plan that missed a whole period restarts from then.
+- **The database expires after 30 days.** Plans and subscriptions can be read back from the contract. Webhook endpoints, plan names and older payment history cannot.
+
+To avoid both, change the two `plan` lines as their comments say. On 24 December 2026 Render listed those plans at $7 and $6 a month, plus $0.30 per GB of database storage.
+
 ### If the host sleeps
 
 A sleeping process charges nobody. Set `ROLE=api` on the web service, and run the background work as a scheduled job every few minutes with the same variables:
