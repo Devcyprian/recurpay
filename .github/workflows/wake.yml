@@ -1,0 +1,18 @@
+# The demo API runs on a free host that sleeps after 15 minutes without visitors.
+# This wakes it once an hour, so the keeper takes the payments that are due.
+# Hourly is enough: a payment taken less than one period late does not move the
+# next date. Waking it more often would use up the host's free hours.
+name: Wake the demo
+on:
+  schedule:
+    - cron: "13 * * * *"
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # /ready answers 200 only once the database and the indexer have caught up.
+      - run: curl --fail --silent --show-error --max-time 90 --retry 8 --retry-delay 10 --retry-all-errors https://recurpay-api.onrender.com/ready

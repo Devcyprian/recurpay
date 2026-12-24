@@ -50,6 +50,8 @@ The file uses Render's free plans, so nothing is charged. They have two limits:
 - **The service sleeps after 15 minutes without visitors** and takes about a minute to wake. No payments are taken while it sleeps. Due payments are taken when it wakes, and a plan that missed a whole period restarts from then.
 - **The database expires after 30 days.** Plans and subscriptions can be read back from the contract. Webhook endpoints, plan names and older payment history cannot.
 
+For the first, `.github/workflows/wake.yml` wakes our demo once an hour, so due payments are taken up to about an hour late. GitHub switches such schedules off after 60 days without a commit. Change the address in it if you host your own.
+
 To avoid both, change the two `plan` lines as their comments say. On 24 December 2026 Render listed those plans at $7 and $6 a month, plus $0.30 per GB of database storage.
 
 ### If the host sleeps
