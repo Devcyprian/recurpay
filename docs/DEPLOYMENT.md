@@ -55,7 +55,7 @@ The keeper needs only XLM for fees, and has no rights over anyone's money. It al
 On Vercel:
 
 1. Import the repository and set **Root Directory** to `apps/web`. Keep "Include files outside the root directory" on.
-2. Set the build command to `pnpm --filter "@recurpay/web^..." build && pnpm build`.
+2. Leave the build command alone. `apps/web/vercel.json` sets it, because the SDK and the button must be built first.
 3. Set `RECURPAY_NETWORK=testnet` and `API_URL` to the API's public address.
 
 Both are read **at build time**. Changing either needs a new deployment. No secret belongs here.
